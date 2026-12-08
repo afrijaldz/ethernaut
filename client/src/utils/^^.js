@@ -35,7 +35,7 @@ function interceptConsole() {
     if (args.length === 0) return
     defaultConsole.info(
       `%c${args}`,
-      `color: rgba(255, 255, 255, 0.85); font-weight: bold; font-size: 14px; text-shadow: 3px 2px red; background: #006;`
+      `color: #fff; font-weight: bold; font-size: 14px; background: #006;`
     )
   }
 
@@ -45,8 +45,8 @@ function interceptConsole() {
     if (args.length === 0) return
     defaultConsole.info(
       `%c${args} %c<  < <<${strings.pleaseWait}>> >  >`,
-      `color: rgba(255, 255, 255, 0.85); font-weight: bold; font-size: 14px; text-shadow: 3px 2px red; background: #006;`,
-      `color: rgba(255, 0, 0, 0.85); font-family: monospace; font-weight: bold; font-size: 18px; text-shadow: 3px 2px white; background: #00f;`,
+      `color: #fff; font-weight: bold; font-size: 14px; background: #006;`,
+      `color: #ff0; font-family: monospace; font-weight: bold; font-size: 18px; background: #00f;`,
     )
   }
 
