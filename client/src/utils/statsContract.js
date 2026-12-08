@@ -1,6 +1,7 @@
-import { getTruffleContract } from './ethutil';
+import { formatEther } from 'viem';
+import { getContractAt } from './contract';
 import { getDeployData } from './deploycontract';
-import Web3 from 'web3';
+import { loadContractJson } from './contractjson';
 import { getLevelDetailsByAddress } from './getlevelsdata';
 
 export const getLevelsSolvedByPlayer = async (playerAddress, networkId) => {
@@ -33,6 +34,7 @@ export const getTotalPlayers = async (networkId) => {
         return
     }
     const proxyStatsAddress = getProxyStatsContractAddressInNetwork(networkId)
+    if (!proxyStatsAddress) return
     const statsContract = await getStatsContract(proxyStatsAddress)
     return await getTotalNumberOfPlayers(statsContract)
 }
@@ -42,6 +44,7 @@ export const getTotalFailures = async (networkId) => {
         return
     }
     const proxyStatsAddress = getProxyStatsContractAddressInNetwork(networkId)
+    if (!proxyStatsAddress) return
     const statsContract = await getStatsContract(proxyStatsAddress)
     return await getFailedSubmissions(statsContract)
 }
@@ -51,6 +54,7 @@ export const getTotalCompleted = async (networkId) => {
         return
     }
     const proxyStatsAddress = getProxyStatsContractAddressInNetwork(networkId)
+    if (!proxyStatsAddress) return
     const statsContract = await getStatsContract(proxyStatsAddress)
     return await getCompletedLevels(statsContract)
 }
@@ -60,6 +64,7 @@ export const getTotalCreated = async (networkId) => {
         return
     }
     const proxyStatsAddress = getProxyStatsContractAddressInNetwork(networkId)
+    if (!proxyStatsAddress) return
     const statsContract = await getStatsContract(proxyStatsAddress)
     return await getLevelsCreated(statsContract)
 }
@@ -69,13 +74,14 @@ export const checkIfPlayerExist = async (playerAddress, networkId) => {
         return
     }
     const proxyStatsAddress = getProxyStatsContractAddressInNetwork(networkId)
+    if (!proxyStatsAddress) return
     const statsContract = await getStatsContract(proxyStatsAddress, playerAddress)
     return await statsContract.doesPlayerExist(playerAddress)
 }
 
 const getPercentageOfLevelsSolved = async (statsContract, playerAddress) => {
     const response = await statsContract.getPercentageOfLevelsCompleted(playerAddress)
-    const roundedPercentage = (Web3.utils.fromWei(response.toString()) * 100).toFixed(2)
+    const roundedPercentage = (formatEther(response) * 100).toFixed(2)
     return roundedPercentage
 }
 
@@ -158,13 +164,6 @@ const getProxyStatsContractAddressInNetwork = (networkId) => {
 }
 
 const getStatsContract = async (proxyStatsAddress, playerAddress) => {
-    const statsABI = require("../contracts/out/Statistics.sol/Statistics.json");
-    let statsContract;
-    if (playerAddress) {
-        statsContract = getTruffleContract(statsABI, { from: playerAddress });
-    } else { 
-        statsContract = getTruffleContract(statsABI);
-    }
-    const statsContractInstance = await statsContract.at(proxyStatsAddress)
-    return statsContractInstance;
+    const statsABI = await loadContractJson("Statistics.sol", "Statistics");
+    return getContractAt(statsABI, proxyStatsAddress, { from: playerAddress });
 }

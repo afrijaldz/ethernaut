@@ -27,7 +27,7 @@ Please follow the steps below. If you're new to git and/or GitHub, we suggest yo
 3. Create a new branch from the latest `master`
 4. Start hacking on the new branch according to the type of contribution outlined below
 5. Commit and push to the new branch
-6. Make a pull request against `OpenZeppelin/ethernaut master`
+6. Make a pull request against `afrijaldz/ethernaut master`
 
 ## Contribution Types
 
@@ -38,7 +38,7 @@ Currently, we are reviewing contributions of the following types:
 - [Translations and additional languages](#translations-and-additional-languages)
 - [Documentation updates and corrections](#documentation-updates-and-corrections)
 
-If you would like to contribute in another way, please reach out to us via email: [ethernaut@zeppelin.solutions](mailto:ethernaut@zeppelin.solutions)
+If you would like to contribute in another way, please open an issue: [https://github.com/afrijaldz/ethernaut/issues](https://github.com/afrijaldz/ethernaut/issues)
 
 ### Level development
 
@@ -99,7 +99,7 @@ To modify or add a new language to the list of supported ones, follow these step
     }
     ```
 
-6. Once translation is done, add an entry in `client/src/containers/Headers.js` in the following code snippet for the user interface so you can select your added language:
+6. Once translation is done, add an entry in `client/src/containers/Header.jsx` in the following code snippet for the user interface so you can select your added language:
 
     ```javascript
         const LANGUAGES_MAP = {

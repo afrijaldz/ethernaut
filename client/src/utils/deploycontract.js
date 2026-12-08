@@ -1,11 +1,10 @@
-import colors from "colors";
-import * as ethutil from "../utils/ethutil.js";
-import * as LocalFactoryABI from "../contracts/out/LocalFactory.sol/Factory.json";
-import { getGasFeeDetails } from "../utils/ethutil.js";
+import { deployContract, getContractAt } from "./contract";
+import { loadContractJson } from "./contractjson";
+import { getDeployFile } from "./deployfile";
+import { getGasFeeDetails, getNetworkId, getWalletClient } from "./ethutil";
 import {
   cacheContract,
   fetchLevelABI,
-  getInjectedProvider,
   restoreContract,
   updateCachedContract,
 } from "./contractutil";
@@ -13,7 +12,7 @@ import { CORE_CONTRACT_NAMES, ID_TO_NETWORK } from "../constants.js";
 import { loadTranslations } from "../utils/translations";
 
 const logger = (text) => {
-  console.dir(colors.cyan(`<<  ${text.toUpperCase()}  >>`));
+  console.dir(`<<  ${text.toUpperCase()}  >>`);
 };
 
 async function deploySingleContract(
@@ -23,11 +22,7 @@ async function deploySingleContract(
   { deployParams = [] } = {}
 ) {
   logger(`Deploying ${contractABI.contractName} contract`);
-  const Contract = await ethutil.getTruffleContract(contractABI, {
-    from,
-  });
-  const contract = await Contract.new(...deployParams, gasDetails);
-  return contract;
+  return deployContract(contractABI, deployParams, { from, ...gasDetails });
 }
 
 const confirmMainnetDeployment = (chainId) => {
@@ -49,14 +44,13 @@ const confirmMainnetDeployment = (chainId) => {
 
 export async function deployAndRegisterLevel(level) {
   try {
-    const levelABI = fetchLevelABI(level);
-    const web3 = ethutil.getWeb3();
-    const chainId = await web3.eth.getChainId();
+    const levelABI = await fetchLevelABI(level);
+    const chainId = await getNetworkId();
     if (!confirmMainnetDeployment(chainId)) {
       return false;
     }
-    const gasDetails = await getGasFeeDetails({ networkId: chainId, web3: web3 }, 10);
-    const from = (await web3.eth.getAccounts())[0];
+    const gasDetails = await getGasFeeDetails(chainId, 10);
+    const [from] = await getWalletClient().getAddresses();
     const levelContractAddress = await deploySingleContract(
       levelABI,
       { gas: 10000000, ...gasDetails },
@@ -66,10 +60,8 @@ export async function deployAndRegisterLevel(level) {
     logger(`Registering ${level.name} level on the ethernaut contract `);
     // -- use the factory to register a new level since it owns the ethernaut contract
     const factoryAddress = restoreContract(chainId)["factory"];
-    const LocalFactory = await ethutil.getTruffleContract(LocalFactoryABI.default, {
-      from,
-    });
-    const localFactory = await LocalFactory.at(factoryAddress);
+    const factoryJson = await loadContractJson("LocalFactory.sol", "Factory");
+    const localFactory = await getContractAt(factoryJson, factoryAddress, { from });
     await localFactory.registerLevel(levelContractAddress.address, gasDetails);
     // -- add this level factory instance to state
     updateCachedContract(level.deployId, levelContractAddress.address, chainId);
@@ -84,20 +76,18 @@ export async function deployAndRegisterLevel(level) {
 
 export async function deployAdminContracts() {
   try {
-    // -- get instance of metamask injected into the environment
-    const web3 = getInjectedProvider();
-    const chainId = await web3.eth.getChainId();
+    const chainId = await getNetworkId();
     if (!confirmMainnetDeployment(chainId)) {
       return false;
     }
     const gameData = restoreContract(chainId);
 
-    const gasDetails = await getGasFeeDetails({ networkId: chainId, web3: web3 }, 10);
-    const from = (await web3.eth.getAccounts())[0];
+    const gasDetails = await getGasFeeDetails(chainId, 10);
+    const [from] = await getWalletClient().getAddresses();
 
     // -- deploy factory contracts
     const factoryContracts = await deploySingleContract(
-      LocalFactoryABI.default,
+      await loadContractJson("LocalFactory.sol", "Factory"),
       { gas: 10000000, ...gasDetails },
       from
     );
@@ -136,18 +126,5 @@ export async function deployAdminContracts() {
   }
 }
 
-export const getDeployData = (networkId) => {
-  const active_network = ID_TO_NETWORK[networkId];
-  const network = active_network;
-  let gameData = {};
-
-  try {
-    // try importing the game data file
-    gameData = require(`../gamedata/deploy.${network}.json`);
-  } catch (err) {
-    // if there's an error then check localstorage if data exists for this chain
-    gameData = restoreContract(networkId);
-  }
-
-  return gameData;
-};
+export const getDeployData = (networkId) =>
+  getDeployFile(ID_TO_NETWORK[networkId]) || restoreContract(networkId);

@@ -1,9 +1,13 @@
 import * as constants from "../constants";
-import { getWeb3, setWeb3, getTruffleContract, getNetworkFromId } from "./ethutil";
+import { isAddress } from "viem";
+import { getContractAt } from "./contract";
+import { getNetworkFromId, getNetworkId, getWalletClient } from "./ethutil";
 import { newGithubIssueUrl } from "./github";
-import * as LocalFactoryABI from "../contracts/out/LocalFactory.sol/Factory.json";
+import { loadContractJson } from "./contractjson";
 import { deployAdminContracts, deployAndRegisterLevel } from "./deploycontract";
-var levels = require(`../gamedata/gamedata.json`).levels;
+import gamedata from "../gamedata/gamedata.json";
+
+const levels = gamedata.levels;
 
 
 // -- storage
@@ -34,15 +38,6 @@ export function isLevelDeployed(levelDeployId, chainId) {
 
 // -- Utils
 
-export function getInjectedProvider() {
-  let web3Instance = window.web3;
-  if (window.ethereum) {
-    web3Instance = new constants.Web3(window.ethereum);
-  }
-  if (!getWeb3()) setWeb3(web3Instance);
-  return web3Instance;
-}
-
 // check the localstorage of the object containing address saved in localstorage
 // contains all the core contracts
 export function isLocalDeployed(chainId) {
@@ -55,32 +50,29 @@ export function isLocalDeployed(chainId) {
 // use address if factory is deployed
 // use deployId otherwise
 export function getLevelKey(levelAddress) {
-  return constants.Web3.utils.isAddress(levelAddress)
+  return isAddress(levelAddress)
     ? "deployedAddress"
     : "deployId";
 }
 
 export function fetchLevelABI(level) {
   const contractName = level.levelContract.split(".")[0];
-  return require(`../contracts/out/${level.levelContract}/${contractName}.json`);
+  return loadContractJson(level.levelContract, contractName);
 }
 
 // write windows finction to transfer ownership to a new user
 window.transferOwnerShip = async function (newOwnerAddress) {
   console.log(`Transferring ownership of contracts to:${newOwnerAddress}`);
   // -- fetch the required provider parameters
-  const web3 = getInjectedProvider();
-  const chainId = await web3.eth.getChainId();
-  const from = (await web3.eth.getAccounts())[0];
+  const chainId = await getNetworkId();
+  const [from] = await getWalletClient().getAddresses();
 
   // -- get the factory contract instance
   const { factory } = restoreContract(chainId);
-  const LocalFactory = await getTruffleContract(LocalFactoryABI.default, {
-    from,
-  });
+  const factoryJson = await loadContractJson("LocalFactory.sol", "Factory");
 
   // -- call the transfer ownership method on it
-  const localFactory = await LocalFactory.at(factory);
+  const localFactory = await getContractAt(factoryJson, factory, { from });
   await localFactory.transferContractsOwnership(newOwnerAddress);
   // -- update owner in storage
   updateCachedContract("owner", "newOwnerAddress", chainId);
@@ -88,8 +80,7 @@ window.transferOwnerShip = async function (newOwnerAddress) {
 
 // write helper function to load the contracts from localstorage for the current chain
 window.loadContracts = async function () {
-  const web3 = getInjectedProvider();
-  const chainId = await web3.eth.getChainId();
+  const chainId = await getNetworkId();
   return restoreContract(chainId);
 };
 
@@ -140,7 +131,7 @@ export const contractsDeploymentStatus = (chainId) => {
 }
 
 export const deployRemainingContracts = async () => {
-  const chainId = await window.web3.eth.getChainId();
+  const chainId = await getNetworkId();
 
   try {
     let gamedata = restoreContract(chainId);
@@ -172,7 +163,7 @@ export const deployRemainingContracts = async () => {
 
 export const verifyContract = async (contractAddress, level, chainId) => {
   const network = getNetworkFromId(chainId);
-  if (!network.explorer || !level.verificationDetails)
+  if (!network?.explorer || !level.verificationDetails)
     return;
 
   const contractFile = await fetch(`../contracts/src/levels/${level.instanceContract}`);
