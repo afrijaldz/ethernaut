@@ -2,4 +2,4 @@ Ez egy pénzfeldobós játék, ahol feldobási sorozatot kell építened azálta
 
 &nbsp;
 Dolgok, amelyek segíthetnek
-* Lásd a ["?"](https://ethernaut.openzeppelin.com/help) oldalt fent a jobb felső sarokban a menüben, "A konzolon túl" szekció
+* Lásd a ["?"](/help) oldalt fent a jobb felső sarokban a menüben, "A konzolon túl" szekció

@@ -6,4 +6,4 @@ Dolgok, amelyek segíthetnek:
 * Fallback metódusok
 * Throw/revert buborékozás
 * Néha a legjobb módja egy szerződés megtámadásának egy másik szerződéssel történik.
-* Lásd a ["?"](https://ethernaut.openzeppelin.com/help) oldalt fent, "A konzolon túl" szekció
+* Lásd a ["?"](/help) oldalt fent, "A konzolon túl" szekció

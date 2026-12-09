@@ -7,4 +7,4 @@
 * دوال الـ  Fallback methods.
 * تسلسل الأخطاء Throw/revert bubbling.
 * أحياناً تكون أفضل طريقة لمهاجمة عقد هي باستخدام عقد آخر.
-* راجع صفحة ["؟"](https://ethernaut.openzeppelin.com/help) أعلاه، قسم "ما وراء وحدة التحكم" (Beyond the console).
+* راجع صفحة ["؟"](/help) أعلاه، قسم "ما وراء وحدة التحكم" (Beyond the console).

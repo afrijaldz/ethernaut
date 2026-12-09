@@ -3,4 +3,4 @@
 &nbsp;
 أشياء قد تساعدك:
 
-* راجع صفحة ["؟"](https://ethernaut.openzeppelin.com/help) أعلاه في قائمة الزاوية اليمنى العليا، قسم "Beyond the console"
+* راجع صفحة ["؟"](/help) أعلاه في قائمة الزاوية اليمنى العليا، قسم "Beyond the console"

@@ -2,4 +2,4 @@ Bu, yazı mı tura mı geleceğini tahmin ederek kazanma serini (winstreak) artt
 
 &nbsp;
 Yardımcı olabilecek noktalar:
-* Sağ üstteki menüdeki ["?"](https://ethernaut.openzeppelin.com/help) sayfasına göz at, özellikle “Beyond the console” (Konsolun ötesi) bölümüne bakabilirsin
+* Sağ üstteki menüdeki ["?"](/help) sayfasına göz at, özellikle “Beyond the console” (Konsolun ötesi) bölümüne bakabilirsin

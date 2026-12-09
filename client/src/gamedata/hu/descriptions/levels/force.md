@@ -6,4 +6,4 @@ Ennek a szintnek a célja, hogy a szerződés egyenlege nagyobb legyen, mint nul
 Dolgok, amelyek segíthetnek:
 * Fallback metódusok
 * Néha a legjobb módja egy szerződés megtámadásának egy másik szerződéssel történik.
-* Lásd a ["?"](https://ethernaut.openzeppelin.com/help) oldalt fent, "A konzolon túl" szekció
+* Lásd a ["?"](/help) oldalt fent, "A konzolon túl" szekció

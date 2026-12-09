@@ -7,4 +7,4 @@
 
 * دوال الـ Fallback
 * أحيانًا تكون أفضل طريقة لمهاجمة عقد هي بعقد آخر.
-* راجع صفحة ["؟"](https://ethernaut.openzeppelin.com/help) أعلاه، قسم "Beyond the console"
+* راجع صفحة ["؟"](/help) أعلاه، قسم "Beyond the console"

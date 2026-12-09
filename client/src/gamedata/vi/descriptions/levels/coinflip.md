@@ -2,4 +2,4 @@
 
 &nbsp;
 Những điều có thể hữu ích
-* Xem trang ["?"](https://ethernaut.openzeppelin.com/help) ở trên trong menu góc trên bên phải, phần "Beyond the console"
+* Xem trang ["?"](/help) ở trên trong menu góc trên bên phải, phần "Beyond the console"
