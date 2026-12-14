@@ -105,6 +105,47 @@ describe("gas fees", () => {
   });
 });
 
+describe("getInstanceGas", () => {
+  const tx = { account: PLAYER, to: OTHER, data: "0x1234", value: 5n };
+
+  it("estimates the transaction as it is sent", async () => {
+    provider.answers.eth_estimateGas = () => "0x186a0";
+    await ethutil.getInstanceGas(tx, 1000);
+    const call = provider.request.mock.calls.find(
+      (c) => c.arguments[0].method === "eth_estimateGas"
+    );
+    assert.deepEqual(call.arguments[0].params[0], {
+      from: PLAYER,
+      to: OTHER,
+      data: "0x1234",
+      value: "0x5",
+    });
+  });
+
+  it("adds 20% to the estimate and rounds up", async () => {
+    provider.answers.eth_estimateGas = () => "0x186a1"; // 100001
+    assert.equal(await ethutil.getInstanceGas(tx, 1000), 120002n);
+  });
+
+  it("returns at least the fallback gas", async () => {
+    provider.answers.eth_estimateGas = () => "0x186a0";
+    assert.equal(await ethutil.getInstanceGas(tx, 3000000), 3000000n);
+  });
+
+  it("caps the gas at the EIP-7825 limit", async () => {
+    provider.answers.eth_estimateGas = () => "0xf42400"; // 16000000
+    assert.equal(await ethutil.getInstanceGas(tx, 1000), 16777216n);
+  });
+
+  it("returns the fallback gas when the estimate fails", async (t) => {
+    t.mock.method(console, "log", () => {});
+    provider.answers.eth_estimateGas = () => {
+      throw new Error("execution reverted");
+    };
+    assert.equal(await ethutil.getInstanceGas(tx, 3600000), 3600000n);
+  });
+});
+
 describe("watchers", () => {
   it("report each account change once", async () => {
     mock.timers.enable({ apis: ["setInterval"] });
