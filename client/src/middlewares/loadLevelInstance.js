@@ -1,7 +1,8 @@
 import { getContractAt, getCreatedInstance } from '../utils/contract';
 import * as actions from '../actions';
 import { loadTranslations } from '../utils/translations';
-import { getGasFeeDetails, toWei } from '../utils/ethutil'
+import { encodeFunctionData } from 'viem';
+import { getGasFeeDetails, getInstanceGas, toWei } from '../utils/ethutil'
 import { loadContractJson } from '../utils/contractjson';
 import { verifyContract } from '../utils/contractutil';
 
@@ -40,12 +41,27 @@ const loadLevelInstance = (store) => (next) => (action) => {
       );
     };
 
-    const estimate = parseInt(action.level.instanceGas, 10) || 2000000;
+    const fallbackGas = Math.round(1.8 * (parseInt(action.level.instanceGas, 10) || 2000000));
     const deployFunds = toWei(parseFloat(action.level.deployFunds));
-    getGasFeeDetails(state.network.networkId, 2).then(gasFeeDetails => {
+    // Estimated on the public client: the contract wrapper fills in a default gas limit,
+    // which would cap the estimate.
+    const createTx = {
+      account: state.player.address,
+      to: state.contracts.ethernaut.address,
+      data: encodeFunctionData({
+        abi: state.contracts.ethernaut.abi,
+        functionName: 'createLevelInstance',
+        args: [action.level.deployedAddress],
+      }),
+      value: deployFunds,
+    };
+    Promise.all([
+      getInstanceGas(createTx, fallbackGas),
+      getGasFeeDetails(state.network.networkId, 2),
+    ]).then(([gas, gasFeeDetails]) => {
       state.contracts.ethernaut
         .createLevelInstance(action.level.deployedAddress, {
-          gas: Math.round(1.8 * estimate),
+          gas,
           ...gasFeeDetails,
           from: state.player.address,
           value: deployFunds,

@@ -148,6 +148,27 @@ export const getGasFeeDetails = async (networkId, multiplier) => {
   }
 }
 
+// The EIP-7825 gas cap of one transaction.
+const MAX_TRANSACTION_GAS = 16777216n;
+
+// The gas limit for `tx`: the estimate plus 20%, at least `fallbackGas` and at most the
+// EIP-7825 cap. If the RPC cannot estimate, returns `fallbackGas`.
+export const getInstanceGas = async (tx, fallbackGas) => {
+  const fallback = BigInt(fallbackGas);
+  let estimate;
+  try {
+    estimate = await publicClient.estimateGas(tx);
+  } catch (error) {
+    console.log(error);
+    return fallback;
+  }
+  // Rounds up: ceil(estimate * 1.2).
+  let gas = (estimate * 12n + 9n) / 10n;
+  if (gas < fallback) gas = fallback;
+  if (gas > MAX_TRANSACTION_GAS) gas = MAX_TRANSACTION_GAS;
+  return gas;
+}
+
 export const getNetworkFromId = (networkId) => {
   const networkObjectsList = Object.values(NETWORKS_INGAME);
   for (let network of networkObjectsList)
